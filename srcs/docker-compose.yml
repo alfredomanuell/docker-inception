@@ -1,0 +1,51 @@
+services:
+  mariadb:
+    build: ./requirements/mariadb
+    container_name: mariadb
+    restart: always
+    env_file: .env
+    secrets: 
+      - db_password
+      - admin_password
+      - root_password
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception_net
+  wordpress:
+    build: ./requirements/wordpress
+    container_name: wordpress
+    restart: always
+    env_file:
+      - .env
+    secrets:
+      - admin_password
+      - user_password
+      - db_password
+    networks:
+      - inception_net
+    depends_on:
+      - mariadb
+
+secrets:
+  db_password:
+    file: ../secrets/db_password.txt
+  admin_password:
+    file: ../secrets/admin_password.txt
+  root_password:
+    file: ../secrets/root_password.txt
+  user_password:
+    file: ../secrets/user_password.txt
+
+networks:
+  inception_net:
+
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/achivela/data/mariadb
+    
+  
