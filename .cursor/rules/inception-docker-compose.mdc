@@ -1,0 +1,16 @@
+---
+description: Inception — Docker Compose, Make, and Dockerfiles
+globs: srcs/**
+alwaysApply: false
+---
+
+# Compose e Dockerfiles (Inception)
+
+- **Makefile** deve orquestrar build (`docker compose build` ou equivalente) e o compose deve referenciar imagens **buildadas localmente** (`build:`, não imagens de hub genéricas).
+- **depends_on** / healthchecks: útil para ordem de arranque; evita workarounds frágeis.
+- **restart**: política que reinicie em crash (`unless-stopped` ou `always` conforme o subject).
+- **NGINX → WordPress**: proxy para PHP-FPM (socket TCP ou UNIX conforme configurares); MariaDB só na rede interna, **sem** expor 3306 ao host salvo bónus que o justifique.
+- **TLS**: certificados montados via volume/secret; apenas protocolos 1.2 e 1.3 no bloco `ssl_protocols`.
+- **.env**: não commitar valores secretos; usar ficheiros em `secrets/` ignorados pelo git para `docker secret` ou env file separado conforme a tua implementação.
+
+Quando editares `docker-compose.yml`, confirma que a linha `networks:` existe e que não há `links:` nem `network_mode: host`.
