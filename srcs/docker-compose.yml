@@ -1,10 +1,12 @@
 services:
   mariadb:
+    image: mariadb:inception
     build: ./requirements/mariadb
     container_name: mariadb
     restart: always
-    env_file: .env
-    secrets: 
+    env_file:
+      - .env
+    secrets:
       - db_password
       - admin_password
       - root_password
@@ -12,7 +14,9 @@ services:
       - mariadb_data:/var/lib/mysql
     networks:
       - inception_net
+
   wordpress:
+    image: wordpress:inception
     build: ./requirements/wordpress
     container_name: wordpress
     restart: always
@@ -22,10 +26,31 @@ services:
       - admin_password
       - user_password
       - db_password
+    volumes:
+      - wordpress_data:/var/www/html
     networks:
       - inception_net
     depends_on:
       - mariadb
+
+  nginx:
+    image: nginx:inception
+    build:
+      context: ./requirements/nginx
+      args:
+        TLS_CN: ${DOMAIN_NAME}
+    container_name: nginx
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress_data:/var/www/html:ro
+    networks:
+      - inception_net
+    depends_on:
+      - wordpress
 
 secrets:
   db_password:
@@ -46,6 +71,10 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/achivela/data/mariadb
-    
-  
+      device: ${DATA_ROOT}/mariadb
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${DATA_ROOT}/wordpress
